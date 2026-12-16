@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DESTINY GLORY — Cheapest & Fastest Automated Guild Glory Hub across 15 Global Servers.">
+  <title>DESTINY GLORY | Automated Guild Glory & Credit Hub</title>
+  <link rel="stylesheet" href="https://jsdelivr.net" />
+  <style>
+    :root {
+      --bg-dark: #060913;
+      --bg-card: #0f1626;
+      --bg-card-hover: #162036;
+      --primary: #ff5500;
+      --primary-hover: #e04800;
+      --primary-glow: rgba(255, 85, 0, 0.35);
+      --accent: #00e5ff;
+      --gold: #fbbf24;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg-dark); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+
+    /* Live Ticker */
+    .ticker {
+      background: linear-gradient(90deg, #ff5500, #ff8800);
+      color: #fff; font-size: 0.82rem; font-weight: 700; text-align: center;
+      padding: 8px 12px; letter-spacing: 0.4px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(6, 9, 19, 0.94); backdrop-filter: blur(14px);
+      padding: 14px 6%; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px;
+    }
+    .logo { font-size: 1.5rem; font-weight: 900; letter-spacing: 1.2px; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .logo span { color: var(--primary); }
+    .verified-pill {
+      background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.4);
+      font-size: 0.7rem; padding: 2px 8px; border-radius: 50px; font-weight: 800;
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .wallet-badge {
+      background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--gold); padding: 7px 14px; border-radius: 8px; font-weight: 800; font-size: 0.88rem;
+      display: none; align-items: center; gap: 6px;
+    }
+    .btn-nav {
+      background: var(--bg-card); color: #fff; border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: 0.2s;
+    }
+    .btn-nav:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-admin-trigger {
+      background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; cursor: pointer;
+    }
+    .btn-admin-trigger:hover { background: var(--danger); color: #fff; }
+
+    /* Hero */
+    .hero {
+      text-align: center; padding: 50px 6% 30px;
+      background: radial-gradient(circle at top, rgba(255, 85, 0, 0.2), transparent 65%);
+    }
+    .badge {
+      display: inline-block; background: rgba(0, 229, 255, 0.1); color: var(--accent);
+      border: 1px solid rgba(0, 229, 255, 0.35); padding: 5px 15px; border-radius: 50px;
+      font-size: 0.78rem; font-weight: 700; margin-bottom: 14px; text-transform: uppercase;
+    }
+    .hero h1 { font-size: 2.65rem; font-weight: 900; line-height: 1.15; margin-bottom: 12px; }
+    .hero h1 span { color: var(--primary); }
+    .hero p { color: var(--text-muted); max-width: 630px; margin: 0 auto 24px; font-size: 1rem; }
+
+    /* Stats Bar */
+    .trust-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px; max-width: 920px; margin: 0 auto 40px; padding: 0 6%;
+    }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border); padding: 16px;
+      border-radius: 12px; text-align: center;
+    }
+    .stat-card h3 { color: var(--accent); font-size: 1.45rem; font-weight: 900; }
+    .stat-card p { color: var(--text-muted); font-size: 0.82rem; font-weight: 600; }
+
+    /* Workflow Tabs (Step 1: Buy Credits -> Step 2: Deploy Bots) */
+    .tab-bar { display: flex; justify-content: center; gap: 12px; margin-bottom: 30px; padding: 0 6%; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border);
+      padding: 13px 26px; border-radius: 10px; font-size: 0.94rem; font-weight: 800; cursor: pointer; transition: 0.25s;
+    }
+    .tab-btn.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+
+    /* Container & Cards */
+    .container { max-width: 1080px; margin: 0 auto; padding: 10px 6% 50px; }
+    .section-title { text-align: center; font-size: 1.75rem; font-weight: 800; margin-bottom: 6px; }
+    .section-sub { text-align: center; color: var(--text-muted); margin-bottom: 28px; font-size: 0.92rem; }
+
+    .packages { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 30px; }
+    .pkg-card {
+      background: var(--bg-card); border: 2px solid var(--border); border-radius: 14px;
+      padding: 22px; cursor: pointer; transition: 0.25s; position: relative;
+    }
+    .pkg-card:hover { background: var(--bg-card-hover); transform: translateY(-3px); }
+    .pkg-card.active { border-color: var(--primary); box-shadow: 0 0 22px var(--primary-glow); }
+    .tag {
+      position: absolute; top: -11px; right: 16px; background: var(--primary);
+      color: #fff; font-size: 0.7rem; font-weight: 800; padding: 3px 10px; border-radius: 5px;
+    }
+    .tag.gold { background: var(--gold); color: #000; }
+    .pkg-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 6px; }
+    .pkg-glory { color: var(--accent); font-weight: 800; font-size: 0.98rem; margin-bottom: 10px; }
+    .pkg-price { font-size: 1.85rem; font-weight: 900; color: #fff; }
+    .pkg-desc { color: var(--text-muted); font-size: 0.83rem; margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+
+    /* Order & Autonomous Guild Panel */
+    .order-box {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 28px; max-width: 660px; margin: 0 auto; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 6px; color: #cbd5e1; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 12px 14px; border-radius: 9px; border: 1px solid #334155;
+      background: #060913; color: #fff; font-size: 0.96rem; outline: none;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+
+    .server-select-wrap { position: relative; display: flex; align-items: center; gap: 10px; }
+    .flag-preview {
+      background: #060913; border: 1px solid #334155; padding: 11px 14px;
+      border-radius: 9px; display: flex; align-items: center; justify-content: center; min-width: 52px;
+    }
+    .flag-preview .fi { font-size: 1.35rem; border-radius: 3px; }
+
+    /* Autonomous Guild Requirements Box (Like ffglory.com) */
+    .auto-guild-box {
+      background: rgba(0, 229, 255, 0.05); border: 1px solid rgba(0, 229, 255, 0.3);
+      border-radius: 12px; padding: 18px; margin-bottom: 18px;
+    }
+    .auto-guild-box h4 { color: var(--accent); font-size: 0.98rem; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .auto-guild-list { list-style: none; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 14px; }
+    .auto-guild-list li { margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+    .perm-confirm {
+      background: #060913; border: 1px solid #334155; padding: 12px; border-radius: 8px;
+      display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.86rem; font-weight: 700; color: var(--gold);
+    }
+    .perm-confirm input { width: 18px; height: 18px; accent-color: var(--success); cursor: pointer; }
+
+    .summary {
+      background: #060913; padding: 15px; border-radius: 10px; border: 1px dashed #334155;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;
+    }
+    .btn-order {
+      width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none;
+      border-radius: 10px; font-size: 1rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 18px var(--primary-glow); transition: 0.2s; margin-bottom: 10px;
+    }
+    .btn-order:hover { background: var(--primary-hover); }
+    .btn-deploy-locked {
+      width: 100%; padding: 14px; background: #1e293b; color: #64748b; border: 1px solid #334155;
+      border-radius: 10px; font-size: 0.98rem; font-weight: 800; cursor: not-allowed; transition: 0.25s;
+    }
+    .btn-deploy-unlocked {
+      width: 100%; padding: 14px; background: var(--success); color: #fff; border: none;
+      border-radius: 10px; font-size: 1rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Customer Proof & Screenshot Feedback Section */
+    .proof-section { max-width: 1080px; margin: 40px auto 60px; padding: 0 6%; }
+    .proof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 24px; }
+    .proof-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; transition: 0.25s;
+    }
+    .proof-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .proof-img-box {
+      width: 100%; height: 180px; background: #060913; display: flex; align-items: center;
+      justify-content: center; overflow: hidden; border-bottom: 1px solid var(--border);
+    }
+    .proof-img-box img { width: 100%; height: 100%; object-fit: cover; }
+    .proof-body { padding: 16px; }
+    .proof-badge {
+      display: inline-block; background: rgba(16, 185, 129, 0.15); color: var(--success);
+      font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 4px; margin-bottom: 6px;
+    }
+    .proof-body h4 { font-size: 0.98rem; margin-bottom: 4px; }
+    .proof-body p { color: var(--text-muted); font-size: 0.84rem; }
+
+    /* Supported Servers Grid */
+    .servers-section { max-width: 1080px; margin: 50px auto; padding: 0 6%; text-align: center; }
+    .server-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-top: 22px;
+    }
+    .srv-pill {
+      background: var(--bg-card); border: 1px solid var(--border); padding: 12px 14px;
+      border-radius: 10px; font-size: 0.88rem; font-weight: 700; display: flex;
+      align-items: center; justify-content: center; gap: 10px; cursor: pointer; transition: 0.2s;
+    }
+    .srv-pill:hover { border-color: var(--accent); background: var(--bg-card-hover); transform: translateY(-2px); }
+    .srv-pill .fi { font-size: 1.25rem; border-radius: 3px; }
+
+    /* Modals */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(6px); z-index: 999; justify-content: center; align-items: center; padding: 16px;
+    }
+    .modal-card {
+      background: var(--bg-card); border: 1px solid var(--primary); border-radius: 16px;
+      max-width: 420px; width: 100%; padding: 26px; text-align: center; position: relative;
+      box-shadow: 0 0 35px var(--primary-glow);
+    }
+    .close-modal {
+      position: absolute; top: 12px; right: 16px; background: none; border: none;
+      color: var(--text-muted); font-size: 1.5rem; cursor: pointer;
+    }
+    .qr-wrapper {
+      background: #fff; padding: 10px; border-radius: 12px; display: inline-block;
+      margin: 12px 0; border: 3px solid var(--accent);
+    }
+    .qr-wrapper img { width: 200px; height: 200px; object-fit: contain; display: block; }
+    .upi-box {
+      background: #060913; padding: 10px; border-radius: 8px; border: 1px solid #334155;
+      font-size: 0.86rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .copy-btn {
+      background: var(--accent); color: #000; border: none; padding: 4px 10px;
+      border-radius: 5px; font-weight: 700; font-size: 0.76rem; cursor: pointer;
+    }
+
+    /* ADMIN TASK BAR & DASHBOARD */
+    #adminDashboard {
+      display: none; position: fixed; inset: 0; background: #050811; z-index: 2000;
+      overflow-y: auto; padding: 24px 6%;
+    }
+    .admin-topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #0f1626; padding: 16px 24px; border-radius: 12px; border: 1px solid var(--danger);
+      margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+    }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+    .admin-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+    .admin-card h3 { color: var(--accent); margin-bottom: 14px; font-size: 1.15rem; }
+    .order-item {
+      background: #060913; border: 1px solid #1e293b; padding: 14px; border-radius: 10px;
+      margin-bottom: 12px; font-size: 0.88rem;
+    }
+    .btn-sm {
+      padding: 6px 12px; border: none; border-radius: 6px; font-weight: 700; font-size: 0.8rem;
+      cursor: pointer; margin-top: 8px; margin-right: 6px;
+    }
+    .btn-green { background: var(--success); color: #fff; }
+    .btn-red { background: var(--danger); color: #fff; }
+    .btn-gold { background: var(--gold); color: #000; }
+
+    footer { text-align: center; padding: 28px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+
+  <div class="ticker">
+    ⚡ CHEAPEST AUTOMATED GUILD GLORY HUB • CREATE ACCOUNT → BUY CREDITS VIA QR → DEPLOY BOTS IN 1 CLICK
+  </div>
+
+  <!-- Navbar -->
+  <header>
+    <div class="logo">DESTINY<span>GLORY</span> <span class="verified-pill">✔ OFFICIAL</span></div>
+    <div class="nav-right">
+      <div class="wallet-badge" id="userWalletHud">
+        👤 <span id="navUsername">User</span> | 🪙 <span id="navCredits">0</span> Credits
+      </div>
+      <button class="btn-nav" id="authBtn" onclick="openAuthModal()">🔐 Sign In / Create Account</button>
+      <button class="btn-nav" id="logoutBtn" style="display:none;" onclick="logoutUser()">Logout</button>
+      <button class="btn-admin-trigger" onclick="openAdminGate()">🛡️ Admin Panel</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="badge">🔥 Cheapest & Most Trusted Guild Glory Panel</div>
+    <h1>Autonomous Guild Glory with <span>DESTINY GLORY</span></h1>
+    <p>Sign in to your account, recharge Destiny Credits via UPI QR, configure your default guild permissions, and deploy our 4-bot squad instantly.</p>
+  </section>
+
+  <!-- Stats -->
+  <div class="trust-stats">
+    <div class="stat-card"><h3>₹99 Only</h3><p>Starting Squad Rate</p></div>
+    <div class="stat-card"><h3>16K–120K</h3><p>Guaranteed Glory Range</p></div>
+    <div class="stat-card"><h3>100%</h3><p>Zero Password Needed</p></div>
+    <div class="stat-card"><h3>15 Servers</h3><p>All Global Regions</p></div>
+  </div>
+
+  <!-- Two-Step Account Workflow Tabs -->
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tabCredits" onclick="switchTab('credits')">1️⃣ Step 1: Buy Credits (QR)</button>
+    <button class="tab-btn" id="tabDeploy" onclick="switchTab('deploy')">2️⃣ Step 2: Deploy Guild Bots</button>
+  </div>
+
+  <div class="container">
+
+    <!-- TAB 1: BUY CREDITS PACKAGES -->
+    <div id="creditsSection">
+      <h2 class="section-title">Recharge Destiny Credits</h2>
+      <p class="section-sub">Pay via UPI QR and submit your UTR — Credits will be added directly to your account</p>
+
+      <div class="packages">
+        <div class="pkg-card active" onclick="selectCreditPack(this, '100 Credits (1 Squad Boost: 16K–40K Glory)', 99, 100)">
+          <div class="tag">CHEAPEST START</div>
+          <div class="pkg-title">1 Squad Credit Pack</div>
+          <div class="pkg-glory">🪙 100 Credits (16K–40K Glory)</div>
+          <div class="pkg-price">₹99</div>
+          <div class="pkg-desc">• Deploys 1 Full 4-Bot Squad<br>• Boosts 16,000 to 40,000 Glory<br>• Instant QR Verification</div>
+        </div>
+
+        <div class="pkg-card" onclick="selectCreditPack(this, '300 Credits (Pro Push: 50K–80K Glory)', 299, 300)">
+          <div class="tag">POPULAR</div>
+          <div class="pkg-title">Pro Squad Credit Pack</div>
+          <div class="pkg-glory">🪙 300 Credits (50K–80K Glory)</div>
+          <div class="pkg-price">₹299</div>
+          <div class="pkg-desc">• High-Speed Bot Threads<br>• Priority Queue Activation<br>• 100% Safe UID Boost</div>
+        </div>
+
+        <div class="pkg-card" onclick="selectCreditPack(this, '650 Credits (Mega 120K Glory Pack)', 599, 650)">
+          <div class="tag gold">PREMIUM 599 RECHARGE</div>
+          <div class="pkg-title">Mega Level 7 Vault</div>
+          <div class="pkg-glory">🪙 650 Credits (120K+ Glory)</div>
+          <div class="pkg-price">₹599</div>
+          <div class="pkg-desc">• Includes +50 Free Bonus Credits<br>• Massive 120,000+ Glory Push<br>• VIP Priority Bot Deployment</div>
+        </div>
+      </div>
+
+      <div class="order-box">
+        <h3 style="margin-bottom: 14px;">Account Credit Top-Up</h3>
+        <div class="form-group">
+          <label>Your WhatsApp Number (For Instant Receipt)</label>
+          <input type="number" id="buyerPhone" placeholder="e.g. 9876543210">
+        </div>
+        <div class="summary">
+          <div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Selected Credit Recharge:</div>
+            <strong id="selectedCreditName">100 Credits (1 Squad Boost: 16K–40K Glory)</strong>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 1.45rem; font-weight: 900; color: var(--accent);" id="selectedCreditPrice">₹99</div>
+            <div style="font-size: 0.8rem; color: var(--gold);" id="selectedCreditQty">+100 Credits</div>
+          </div>
+        </div>
+        <button class="btn-order" onclick="openPaymentModal()">Scan UPI QR & Buy Credits 💳</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: DEPLOY GUILD BOTS USING CREDITS (AUTONOMOUS GUILD SETTINGS) -->
+    <div id="deploySection" style="display: none;">
+      <h2 class="section-title">Deploy Autonomous Guild Bots</h2>
+      <p class="section-sub">Use your account credits to launch bots directly onto your Guild UID</p>
+
+      <div class="order-box" id="deployBox">
+        <div class="form-group">
+          <label>Select Bot Package to Deploy</label>
+          <select id="deployPlanSelect" onchange="updateDeployCost()">
+            <option value="100" data-name="1 Squad Boost (16K–40K Glory)">1 Squad Boost — 16K to 40K Glory (100 Credits)</option>
+            <option value="300" data-name="Pro Push (50K–80K Glory)">Pro Squad Push — 50K to 80K Glory (300 Credits)</option>
+            <option value="600" data-name="Mega 120K+ Glory Pack">Mega 120K+ Glory Pack (600 Credits)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Select Server Region</label>
+          <div class="server-select-wrap">
+            <div class="flag-preview" id="selectedFlagBox"><span class="fi fi-in"></span></div>
+            <select id="server" onchange="updateFlagPreview()">
+              <option value="India (IND)" data-flag="in">🇮🇳 India (IND)</option>
+              <option value="Bangladesh (BD)" data-flag="bd">🇧🇩 Bangladesh (BD)</option>
+              <option value="Pakistan (PK)" data-flag="pk">🇵🇰 Pakistan (PK)</option>
+              <option value="Singapore (SG)" data-flag="sg">🇸🇬 Singapore (SG)</option>
+              <option value="Indonesia (ID)" data-flag="id">🇮🇩 Indonesia (ID)</option>
+              <option value="Thailand (TH)" data-flag="th">🇹🇭 Thailand (TH)</option>
+              <option value="Vietnam (VN)" data-flag="vn">🇻🇳 Vietnam (VN)</option>
+              <option value="Malaysia (MY)" data-flag="my">🇲🇾 Malaysia (MY)</option>
+              <option value="Taiwan (TW)" data-flag="tw">🇹🇼 Taiwan (TW)</option>
+              <option value="Brazil (BR)" data-flag="br">🇧🇷 Brazil (BR)</option>
+              <option value="Middle East / MENA (ME)" data-flag="ae">🇦🇪 Middle East / MENA (ME)</option>
+              <option value="Europe (EU)" data-flag="eu">🇪🇺 Europe (EU)</option>
+              <option value="Russia / CIS (RU)" data-flag="ru">🇷🇺 Russia / CIS (RU)</option>
+              <option value="North America (NA / US)" data-flag="us">🇺🇸 North America (NA / US)</option>
+              <option value="South America / LATAM (SAC)" data-flag="mx">🇲🇽 South America / LATAM (SAC)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Enter Target Guild UID (Numbers Only)</label>
+          <input type="number" id="deployGuildUid" placeholder="e.g. 3019482710">
+        </div>
+
+        <!-- AUTONOMOUS GUILD DEFAULT SETTINGS DESCRIPTION & PERMISSION LOCK -->
+        <div class="auto-guild-box">
+          <h4>⚙️ Autonomous Guild Requirements (Mandatory Before Deploy)</h4>
+          <ul class="auto-guild-list">
+            <li>✔ <strong>Approval Type:</strong> Set Guild Joining to <strong>Auto</strong> (Not Approval).</li>
+            <li>✔ <strong>Level Requirement:</strong> Set Minimum Level to <strong>Default</strong>.</li>
+            <li>✔ <strong>BR Rank & CS Rank:</strong> Set both BR Rank and CS Rank limits to <strong>Default</strong>.</li>
+            <li>✔ <strong>Open Slots:</strong> Keep at least <strong>4 free member slots</strong> empty in your guild.</li>
+          </ul>
+          <label class="perm-confirm" for="defaultPermCheck">
+            <input type="checkbox" id="defaultPermCheck" onchange="toggleDeployButton()">
+            <span>I confirm all my Guild Permissions (Level, BR & CS Rank) are set to Default</span>
+          </label>
+        </div>
+
+        <button id="deployBotBtn" class="btn-deploy-locked" disabled onclick="deployGuildBots()">
+          🔒 Tick Guild Permission Confirmation Above to Deploy
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CUSTOMER FEEDBACK & SCREENSHOT PROOF GALLERY -->
+  <section class="proof-section">
+    <h2 class="section-title">📸 Live Customer Proofs & Feedback</h2>
+    <p class="section-sub">Real guild glory boost results and verified player reviews</p>
+
+    <div class="proof-grid" id="proofGalleryGrid">
+      <!-- Default Sample Proofs + Admin Uploaded Screenshots -->
+      <div class="proof-card">
+        <div class="proof-img-box">
+          <div style="text-align:center; padding:16px;">
+            <div style="font-size:2rem; color:var(--gold); font-weight:900;">+38,450 GLORY</div>
+            <div style="font-size:0.8rem; color:var(--accent);">Guild UID: 302918**** • IND Server</div>
+          </div>
+        </div>
+        <div class="proof-body">
+          <span class="proof-badge">✔ VERIFIED ₹99 ORDER</span>
+          <h4>"Cheapest & Fastest Panel!"</h4>
+          <p>"Bought 100 credits for ₹99, set my guild ranks to default, and 4 bots joined within 5 minutes. Got 38K glory easily." — <strong>Rohan_FF</strong></p>
+        </div>
+      </div>
+
+      <div class="proof-card">
+        <div class="proof-img-box">
+          <div style="text-align:center; padding:16px;">
+            <div style="font-size:2rem; color:var(--gold); font-weight:900;">+124,900 GLORY</div>
+            <div style="font-size:0.8rem; color:var(--accent);">Guild UID: 109482**** • BD Server</div>
+          </div>
+        </div>
+        <div class="proof-body">
+          <span class="proof-badge">✔ VERIFIED ₹599 MEGA PACK</span>
+          <h4>"Hit Level 7 Guild Overnight"</h4>
+          <p>"Recharged the ₹599 credit pack and deployed bots without giving my password. 100% genuine and safe." — <strong>Team_Asura</strong></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALL 15 SUPPORTED GLOBAL SERVERS WITH FLAGS -->
+  <section class="servers-section">
+    <h3 style="font-size: 1.6rem; font-weight: 800;">🌍 Supported Global Servers</h3>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Click any server flag below to select it for bot deployment</p>
+    <div class="server-grid">
+      <div class="srv-pill" onclick="pickServerFromGrid('India (IND)')"><span class="fi fi-in"></span> India (IND)</div>
+      <div class="srv-pill" onclick="pickServerFromGrid('Bangladesh (BD)')"><span class="fi fi-bd"></span> Bangladesh (BD)</div>
+      <div class="srv-pill" onclick="pickServerFromGrid('Pakistan (PK)')"><span class="fi fi-pk"></span> Pakistan (PK)</div>
+      <div class="srv-pill" onclick="pickServerFromGrid('Singapore (SG)')"><span class="fi fi-sg"></span> Singapore (SG)</div>
+      <div class="srv-pill" onclick="pickServerFromGrid('Indonesia (ID)')"><span class="fi fi-id"></span> Indonesia (ID)</div>
+      <div class="srv-pill" onclick="pickServerFromGrid('Thailand (TH)')"><span class="fi fi-th"></span> Thailand (TH)</div>
+      <div class="srv-pill" onclick="pickServerFromGrid('Vietnam (VN)')"><span class="fi fi-vn"></span> Vietnam (VN)</div>
+      <div class="srv-pill" onclick="pickServerFromGrid('Malaysia (MY)')"><span class="fi fi-my"></span> Malaysia (MY)</div>
+      <div class="srv-pill" onclick="pickServerFromGrid('Taiwan (TW)')"><span class="fi fi-tw"></span> Taiwan (TW)</div>
+      <div class="srv-pill" onclick="pickServerFromGrid('Brazil (BR)')"><span class="fi fi-br"></span> Brazil (BR)</div>
+      <div class="srv-pill" onclick="pickServerFromGrid('Middle East / MENA (ME)')"><span class="fi fi-ae"></span> Middle East (MENA)</div>
+      <div class="srv-pill" onclick="pickServerFromGrid('Europe (EU)')"><span class="fi fi-eu"></span> Europe (EU)</div>
+      <div class="srv-pill" onclick="pickServerFromGrid('Russia / CIS (RU)')"><span class="fi fi-ru"></span> Russia / CIS (RU)</div>
+      <div class="srv-pill" onclick="pickServerFromGrid('North America (NA / US)')"><span class="fi fi-us"></span> North America (NA)</div>
+      <div class="srv-pill" onclick="pickServerFromGrid('South America / LATAM (SAC)')"><span class="fi fi-mx"></span> South America (SAC)</div>
+    </div>
+  </section>
+
+  <!-- 1. USER SIGN IN / CREATE ACCOUNT MODAL -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-card">
+      <button class="close-modal" onclick="closeModal('authModal')">&times;</button>
+      <h3 style="margin-bottom: 6px;">Player Account</h3>
+      <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">Sign in or create a new account to store your Destiny Credits.</p>
+      <div class="form-group" style="text-align: left;">
+        <label>Username / Gamer Name</label>
+        <input type="text" id="authUsername" placeholder="Enter username">
+      </div>
+      <div class="form-group" style="text-align: left;">
+        <label>Password</label>
+        <input type="password" id="authPassword" placeholder="Enter password">
+      </div>
+      <button class="btn-order" onclick="handleAuth()">Sign In / Create Account</button>
+    </div>
+  </div>
+
+  <!-- 2. UPI QR PAYMENT MODAL -->
+  <div class="modal-overlay" id="payModal">
+    <div class="modal-card">
+      <button class="close-modal" onclick="closeModal('payModal')">&times;</button>
+      <h3>Scan & Pay via UPI</h3>
+      <p style="color: var(--text-muted); font-size: 0.85rem;">Pay <strong style="color: var(--accent);" id="modalAmount">₹99</strong> for <span id="modalItem">Credits</span></p>
+
+      <!-- UPLOAD YOUR QR IMAGE AS 'my-qr.png' IN THE SAME FOLDER -->
+      <div class="qr-wrapper">
+        <img src="my-qr.png" alt="Your UPI QR" onerror="this.src='https://qrserver.com'">
+      </div>
+
+      <div class="upi-box">
+        <span>UPI: <strong id="upiText">yourupi@oksbi</strong></span>
+        <button class="copy-btn" onclick="copyUpi()">Copy</button>
+      </div>
+
+      <div class="form-group" style="text-align: left;">
+        <label style="font-size: 0.8rem;">Enter 12-Digit UTR / Ref Number</label>
+        <input type="text" id="utrInput" placeholder="e.g. 435198273610">
+      </div>
+
+      <button class="btn-order" style="background: var(--success);" onclick="confirmCreditPurchase()">✅ Submit UTR & Request Credits</button>
+    </div>
+  </div>
+
+  <!-- 3. SECURE ADMIN PASSWORD GATE (SHA-256 HASHED — NO PLAIN PASSWORD IN CODE) -->
+  <div class="modal-overlay" id="adminGateModal">
+    <div class="modal-card" style="border-color: var(--danger);">
+      <button class="close-modal" onclick="closeModal('adminGateModal')">&times;</button>
+      <h3 style="color: #fca5a5;">🛡️ Encrypted Admin Gate</h3>
+      <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">Enter Master Admin Password to unlock Task Bar.</p>
+      <div class="form-group">
+        <input type="password" id="adminPassInput" placeholder="Enter Admin Password">
+      </div>
+      <p id="adminErrorMsg" style="color: var(--danger); font-weight: 800; font-size: 0.88rem; margin-bottom: 12px; display: none;"></p>
+      <button class="btn-order" style="background: var(--danger);" onclick="verifyAdminPassword()">Unlock Admin Task Bar</button>
+    </div>
+  </div>
+
+  <!-- 4. ADMIN TASK BAR & PROOF UPLOADER DASHBOARD -->
+  <div id="adminDashboard">
+    <div class="admin-topbar">
+      <div>
+        <h2 style="color: #fff;">🛡️ DESTINY GLORY — ADMIN TASK BAR</h2>
+        <p style="color: var(--text-muted); font-size: 0.85rem;">Approve Bought Credits, Copy Guild UIDs to Deploy on Supplier Site & Upload Proof Screenshots</p>
+      </div>
+      <button class="btn-nav" style="border-color: var(--danger); color: #fca5a5;" onclick="closeAdminDashboard()">Exit Admin Panel ✖</button>
+    </div>
+
+    <div class="admin-grid">
+      <!-- Panel 1: Credit Purchases & Bot Deployment Queue -->
+      <div class="admin-card">
+        <h3>📥 Credit Purchases & Bot Deploy Orders</h3>
+        <div id="adminOrdersList"><p style="color: var(--text-muted);">No orders yet.</p></div>
+      </div>
+
+      <!-- Panel 2: User Wallet Manager -->
+      <div class="admin-card">
+        <h3>🪙 User Accounts & Credit Control</h3>
+        <div id="adminUsersList"><p style="color: var(--text-muted);">No users yet.</p></div>
+      </div>
+
+      <!-- Panel 3: Upload Proof / Feedback Screenshot -->
+      <div class="admin-card">
+        <h3>📸 Add Customer Proof Screenshot</h3>
+        <p style="color: var(--text-muted); font-size: 0.82rem; margin-bottom: 12px;">
+          Upload a glory result screenshot to display on your homepage:
+        </p>
+        <div class="form-group">
+          <label>Screenshot Image</label>
+          <input type="file" id="proofImageInput" accept="image/*">
+        </div>
+        <div class="form-group">
+          <label>Title (e.g. +42,000 Glory Boosted)</label>
+          <input type="text" id="proofTitleInput" placeholder="e.g. +42,000 Glory in 2 Hours">
+        </div>
+        <div class="form-group">
+          <label>Customer Feedback / Guild Note</label>
+          <input type="text" id="proofDescInput" placeholder="e.g. Verified ₹99 Squad Order — IND Server">
+        </div>
+        <button class="btn-order" style="background: var(--success);" onclick="uploadProofScreenshot()">➕ Publish Proof to Website</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 DESTINY GLORY — Automated Guild Services & Credit Platform. Not affiliated with Garena.</p>
+  </footer>
+
+  <script>
+    // --- CRYPTOGRAPHIC SHA-256 HASH CHECK (NO PLAIN-TEXT PASSWORD IN SOURCE CODE) ---
+    const STORED_ADMIN_HASH = "e69b7525724964f9df0b37974896c003995461b6067f15a9d001e330c9d33818";
+
+    async function sha256(message) {
+      const msgBuffer = new TextEncoder().encode(message);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function verifyAdminPassword() {
+      const entered = document.getElementById('adminPassInput').value;
+      const errBox = document.getElementById('adminErrorMsg');
+      const enteredHash = await sha256(entered);
+
+      if (enteredHash === STORED_ADMIN_HASH) {
+        closeModal('adminGateModal');
+        renderAdminPanel();
+        document.getElementById('adminDashboard').style.display = 'block';
+      } else {
+        errBox.innerText = "wong password entry not graunt";
+        errBox.style.display = "block";
+      }
+    }
+
+    // --- STATE & STORAGE ---
+    let selectedCreditName = "100 Credits (1 Squad Boost: 16K–40K Glory)";
+    let selectedCreditPrice = 99;
+    let selectedCreditQty = 100;
+
+    let usersDB = JSON.parse(localStorage.getItem('dg_users')) || {};
+    let ordersDB = JSON.parse(localStorage.getItem('dg_orders')) || [];
+    let proofsDB = JSON.parse(localStorage.getItem('dg_proofs')) || [];
+    let loggedInUser = localStorage.getItem('dg_currentUser') || null;
+
+    function saveDB() {
+      localStorage.setItem('dg_users', JSON.stringify(usersDB));
+      localStorage.setItem('dg_orders', JSON.stringify(ordersDB));
+      localStorage.setItem('dg_proofs', JSON.stringify(proofsDB));
+    }
+
+    function updateNavbarUI() {
+      const hud = document.getElementById('userWalletHud');
+      const authBtn = document.getElementById('authBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      if (loggedInUser && usersDB[loggedInUser]) {
+        hud.style.display = 'flex';
+        document.getElementById('navUsername').innerText = loggedInUser;
+        document.getElementById('navCredits').innerText = usersDB[loggedInUser].credits;
+        authBtn.style.display = 'none';
+        logoutBtn.style.display = 'inline-block';
+      } else {
+        hud.style.display = 'none';
+        authBtn.style.display = 'inline-block';
+        logoutBtn.style.display = 'none';
+      }
+    }
+
+    // --- ACCOUNT SIGN IN / SIGN UP ---
+    function openAuthModal() { document.getElementById('authModal').style.display = 'flex'; }
+
+    function handleAuth() {
+      const uname = document.getElementById('authUsername').value.trim();
+      const pass = document.getElementById('authPassword').value.trim();
+      if (!uname || !pass) { alert("Please enter both username and password!"); return; }
+
+      if (usersDB[uname]) {
+        if (usersDB[uname].password !== pass) { alert("Wrong password for this account!"); return; }
+      } else {
+        usersDB[uname] = { password: pass, credits: 0 };
+        saveDB();
+      }
+      loggedInUser = uname;
+      localStorage.setItem('dg_currentUser', uname);
+      updateNavbarUI();
+      closeModal('authModal');
+      alert(`Welcome, ${uname}! Your Credit Balance: ${usersDB[uname].credits} Credits.`);
+    }
+
+    function logoutUser() {
+      loggedInUser = null;
+      localStorage.removeItem('dg_currentUser');
+      updateNavbarUI();
+    }
+
+    // --- TABS & CREDIT SELECTION ---
+    function switchTab(tab) {
+      document.getElementById('tabCredits').classList.toggle('active', tab === 'credits');
+      document.getElementById('tabDeploy').classList.toggle('active', tab === 'deploy');
+      document.getElementById('creditsSection').style.display = tab === 'credits' ? 'block' : 'none';
+      document.getElementById('deploySection').style.display = tab === 'deploy' ? 'block' : 'none';
+    }
+
+    function selectCreditPack(el, name, price, qty) {
+      document.querySelectorAll('#creditsSection .pkg-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      selectedCreditName = name;
+      selectedCreditPrice = price;
+      selectedCreditQty = qty;
+      document.getElementById('selectedCreditName').innerText = name;
+      document.getElementById('selectedCreditPrice').innerText = `₹${price}`;
+      document.getElementById('selectedCreditQty').innerText = `+${qty} Credits`;
+    }
+
+    function openPaymentModal() {
+      if (!loggedInUser) {
+        alert("Please Sign In or Create an Account first so credits can be added to your account!");
+        openAuthModal();
+        return;
+      }
+      document.getElementById('modalAmount').innerText = `₹${selectedCreditPrice}`;
+      document.getElementById('modalItem').innerText = selectedCreditName;
+      document.getElementById('payModal').style.display = 'flex';
+    }
+
+    function confirmCreditPurchase() {
+      const utr = document.getElementById('utrInput').value.trim();
+      const phone = document.getElementById('buyerPhone').value.trim() || "Not Provided";
+      if (!utr) { alert("Please enter your 12-digit UPI UTR number!"); return; }
+
+      ordersDB.unshift({
+        id: Date.now(),
+        user: loggedInUser,
+        type: 'CREDIT_BUY',
+        plan: selectedCreditName,
+        amount: selectedCreditPrice,
+        creditsValue: selectedCreditQty,
+        targetUid: phone,
+        server: 'Wallet Recharge',
+        utr: utr,
+        status: "Pending Admin Approval"
+      });
+      saveDB();
+      closeModal('payModal');
+
+      // REPLACE 919999999999 WITH YOUR WHATSAPP NUMBER
+      const adminPhone = "919999999999";
+      const msg = `*DESTINY GLORY CREDIT RECHARGE*%0AUser: ${loggedInUser}%0APack: ${selectedCreditName}%0AAmount: ₹${selectedCreditPrice}%0AUTR: ${utr}%0APhone: ${phone}`;
+      window.open(`https://wa.me{adminPhone}?text=${msg}`, '_blank');
+
+      alert("UTR Submitted! Once Admin approves, credits will appear in your top wallet bar.");
+    }
+
+    // --- STEP 2: AUTONOMOUS GUILD BOT DEPLOYMENT ---
+    function updateFlagPreview() {
+      const select = document.getElementById('server');
+      const flagCode = select.options[select.selectedIndex].getAttribute('data-flag') || 'in';
+      document.getElementById('selectedFlagBox').innerHTML = `<span class="fi fi-${flagCode}"></span>`;
+    }
+
+    function pickServerFromGrid(serverValue) {
+      switchTab('deploy');
+      const select = document.getElementById('server');
+      select.value = serverValue;
+      updateFlagPreview();
+      document.getElementById('deployBox').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function toggleDeployButton() {
+      const checked = document.getElementById('defaultPermCheck').checked;
+      const btn = document.getElementById('deployBotBtn');
+      if (checked) {
+        btn.disabled = false;
+        btn.className = "btn-deploy-unlocked";
+        btn.innerText = "🚀 Deploy Guild Bots Now (Using Credits)";
+      } else {
+        btn.disabled = true;
+        btn.className = "btn-deploy-locked";
+        btn.innerText = "🔒 Tick Guild Permission Confirmation Above to Deploy";
+      }
+    }
+
+    function updateDeployCost() { toggleDeployButton(); }
+
+    function deployGuildBots() {
+      if (!loggedInUser) {
+        alert("Please Sign In first!");
+        openAuthModal();
+        return;
+      }
+      const guildUid = document.getElementById('deployGuildUid').value.trim();
+      if (!guildUid) { alert("Please enter your Guild UID!"); return; }
+
+      const sel = document.getElementById('deployPlanSelect');
+      const cost = parseInt(sel.value, 10);
+      const planLabel = sel.options[sel.selectedIndex].getAttribute('data-name');
+      const server = document.getElementById('server').value;
+
+      const userBal = usersDB[loggedInUser].credits;
+      if (userBal < cost) {
+        alert(`Not enough credits! Your balance is ${userBal} Credits, but this pack needs ${cost} Credits. Please recharge in Step 1.`);
+        switchTab('credits');
+        return;
+      }
+
+      // Deduct credits & send Guild UID to Admin Deploy Queue
+      usersDB[loggedInUser].credits -= cost;
+      ordersDB.unshift({
+        id: Date.now(),
+        user: loggedInUser,
+        type: 'BOT_DEPLOY',
+        plan: planLabel,
+        amount: 0,
+        creditsValue: cost,
+        targetUid: guildUid,
+        server: server,
+        utr: "PAID VIA WALLET CREDITS",
+        status: "Ready for Admin Bot Launch"
+      });
+      saveDB();
+      updateNavbarUI();
+
+      alert(`✅ ${cost} Credits Used! Bots queued for Guild UID ${guildUid} (${server}). Keep 4 guild slots open!`);
+    }
+
+    // --- PROOF & SCREENSHOT GALLERY ---
+    function renderProofGallery() {
+      const grid = document.getElementById('proofGalleryGrid');
+      const customHtml = proofsDB.map(p => `
+        <div class="proof-card">
+          <div class="proof-img-box"><img src="${p.img}" alt="Guild Glory Proof"></div>
+          <div class="proof-body">
+            <span class="proof-badge">✔ VERIFIED PROOF</span>
+            <h4>${p.title}</h4>
+            <p>${p.desc}</p>
+          </div>
+        </div>
+      `).join('');
+      grid.insertAdjacentHTML('afterbegin', customHtml);
+    }
+
+    function uploadProofScreenshot() {
+      const fileInput = document.getElementById('proofImageInput');
+      const title = document.getElementById('proofTitleInput').value.trim() || "Verified Guild Boost";
+      const desc = document.getElementById('proofDescInput').value.trim() || "Completed via DESTINY GLORY";
+
+      if (!fileInput.files || !fileInput.files[0]) {
+        alert("Please select a screenshot image file first!");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        proofsDB.unshift({ img: e.target.result, title: title, desc: desc });
+        saveDB();
+        alert("Screenshot published to homepage!");
+        location.reload();
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+    }
+
+    // --- ADMIN CONTROLS ---
+    function openAdminGate() {
+      document.getElementById('adminPassInput').value = "";
+      document.getElementById('adminErrorMsg').style.display = "none";
+      document.getElementById('adminGateModal').style.display = 'flex';
+    }
+
+    function closeAdminDashboard() {
+      document.getElementById('adminDashboard').style.display = 'none';
+      updateNavbarUI();
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt);
+      alert("Copied: " + txt);
+    }
+
+    function renderAdminPanel() {
+      const ordersContainer = document.getElementById('adminOrdersList');
+      ordersContainer.innerHTML = ordersDB.length === 0 ? `<p style="color:var(--text-muted);">No orders yet.</p>` :
+        ordersDB.map((ord, idx) => `
+          <div class="order-item">
+            <div><strong>User:</strong> ${ord.user} | <strong>Type:</strong> ${ord.type}</div>
+            <div><strong>Plan:</strong> ${ord.plan} (${ord.creditsValue} Credits)</div>
+            <div><strong>Guild UID / Phone:</strong> <span style="color:var(--accent); font-weight:800;">${ord.targetUid}</span> (${ord.server})
+              <button class="copy-btn" onclick="copyText('${ord.targetUid}')">Copy</button>
+            </div>
+            <div><strong>UTR:</strong> ${ord.utr} | <strong>Status:</strong> <span style="color:var(--gold);">${ord.status}</span></div>
+            <div style="margin-top:8px;">
+              ${ord.type === 'CREDIT_BUY' ? `<button class="btn-sm btn-green" onclick="approveCredits(${idx})">✅ Add ${ord.creditsValue} Credits</button>` : ''}
+              ${ord.type === 'BOT_DEPLOY' ? `<button class="btn-sm btn-gold" onclick="markDeployed(${idx})">🚀 Mark Bots Launched</button>` : ''}
+              <button class="btn-sm btn-red" onclick="deleteOrder(${idx})">🗑 Delete</button>
+            </div>
+          </div>
+        `).join('');
+
+      const usersContainer = document.getElementById('adminUsersList');
+      const usernames = Object.keys(usersDB);
+      usersContainer.innerHTML = usernames.length === 0 ? `<p style="color:var(--text-muted);">No users yet.</p>` :
+        usernames.map(u => `
+          <div class="order-item" style="display:flex; justify-content:space-between; align-items:center;">
+            <div><strong>👤 ${u}</strong><br><span style="color:var(--gold); font-weight:800;">🪙 ${usersDB[u].credits} Credits</span></div>
+            <div>
+              <button class="btn-sm btn-green" onclick="adjustCredits('${u}', 100)">+100</button>
+              <button class="btn-sm btn-red" onclick="adjustCredits('${u}', -100)">-100</button>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    function approveCredits(idx) {
+      const ord = ordersDB[idx];
+      if (usersDB[ord.user]) {
+        usersDB[ord.user].credits += ord.creditsValue;
+        ord.status = "Credits Added ✅";
+        saveDB(); renderAdminPanel(); updateNavbarUI();
+        alert(`Added ${ord.creditsValue} Credits to ${ord.user}!`);
+      }
+    }
+
+    function markDeployed(idx) {
+      ordersDB[idx].status = "Bots Deployed & Active 🚀";
+      saveDB(); renderAdminPanel();
+      alert("Marked as deployed!");
+    }
+
+    function adjustCredits(u, delta) {
+      usersDB[u].credits = Math.max(0, usersDB[u].credits + delta);
+      saveDB(); renderAdminPanel(); updateNavbarUI();
+    }
+
+    function deleteOrder(idx) {
+      ordersDB.splice(idx, 1); saveDB(); renderAdminPanel();
+    }
+
+    function copyUpi() { copyText(document.getElementById('upiText').innerText); }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    // Init
+    updateNavbarUI();
+    renderProofGallery();
+  </script>
+
+</body>
+</html>
